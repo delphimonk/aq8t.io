@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Room | AQ8T</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0A0A0A; --ink-2: #0f1211; --paper: #FAFAFA; --slate: #8A8F8D;
+    --mint: #46D6B4; --mint-bright: #5FE9C6; --line: rgba(255,255,255,0.10);
+    --gutter: clamp(1rem, 6vw, 6rem);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--ink); color: var(--paper); min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+    font-family: "Albert Sans", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--mint); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .eight { color: var(--mint); }
+  .eyebrow {
+    font-family: "JetBrains Mono", monospace; font-size: .75rem; font-weight: 400;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--slate);
+  }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 5.2rem; padding: 1rem var(--gutter); border-bottom: 1px solid var(--line);
+  }
+  .mark { font-weight: 700; font-size: 1.2rem; letter-spacing: .01em; color: inherit; text-decoration: none; }
+  .quiet {
+    background: none; border: 1px solid var(--line); border-radius: 3px; color: var(--paper);
+    font-size: .85rem; font-weight: 600; padding: .6rem 1.1rem; transition: border-color .2s ease;
+  }
+  .quiet:hover:not(:disabled) { border-color: var(--mint); }
+
+  main { flex: 1; width: 100%; display: flex; flex-direction: column; padding: clamp(3rem, 8vw, 6rem) var(--gutter); }
+  h1 { margin-top: .9rem; font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .lede { margin-top: 1rem; color: var(--slate); font-size: 1.02rem; line-height: 1.65; }
+
+  #gate { width: 100%; max-width: 420px; margin: auto; }
+  #gate form { margin-top: 2.2rem; }
+  label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: .6rem; }
+  input {
+    width: 100%; padding: .95rem 1rem; border-radius: 3px; border: 1px solid rgba(255,255,255,.28);
+    background: var(--ink-2); color: var(--paper); font-family: "JetBrains Mono", monospace; font-size: 1rem;
+  }
+  .primary {
+    width: 100%; margin-top: 1rem; padding: .95rem; border: 0; border-radius: 3px;
+    background: var(--mint); color: var(--ink); font-weight: 600; transition: background .2s ease;
+  }
+  .primary:hover:not(:disabled) { background: var(--mint-bright); }
+  .error { margin-top: 1rem; color: #FF9C8A; font-size: .93rem; line-height: 1.5; }
+  .help { margin-top: 1.8rem; color: var(--slate); font-size: .9rem; line-height: 1.6; }
+  .help a { color: var(--paper); text-decoration-color: var(--mint); text-underline-offset: 3px; }
+
+  #room { width: 100%; max-width: 1160px; margin: 0 auto; }
+  #room-title:focus { outline: none; }
+  .folder { margin-top: 3rem; }
+  .folder ul { list-style: none; margin-top: 1rem; border-top: 1px solid var(--line); }
+  .folder li {
+    display: flex; align-items: center; justify-content: space-between; gap: 1.2rem;
+    padding: 1.3rem 0; border-bottom: 1px solid var(--line);
+  }
+  .doc { min-width: 0; }
+  .doc h3 { font-size: 1.08rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .doc p { margin-top: .3rem; color: var(--slate); font-family: "JetBrains Mono", monospace; font-size: .76rem; }
+  .actions { display: flex; gap: .6rem; flex-shrink: 0; }
+
+  footer { padding: 1.8rem var(--gutter) 2.2rem; border-top: 1px solid var(--line); color: var(--slate); font-size: .8rem; line-height: 1.6; }
+  footer p { max-width: 900px; }
+  @media (max-width: 640px) {
+    .folder li { flex-direction: column; align-items: stretch; }
+    .actions .quiet { flex: 1; padding-block: .8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="mark" href="/" aria-label="AQ8T home">AQ<span class="eight">8</span>T</a>
+  <button class="quiet" id="signout" hidden>Sign out</button>
+</header>
+
+<main>
+  <section id="gate" hidden>
+    <div class="eyebrow">Private access</div>
+    <h1>Data room</h1>
+    <p class="lede">Enter the password you were given.</p>
+    <form id="form">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" required>
+      <button class="primary" id="enter">Enter</button>
+    </form>
+    <p class="error" id="gate-error" role="alert" hidden></p>
+    <p class="help">Need access? Email <a href="mailto:investors@aq8t.io">investors@aq8t.io</a>.</p>
+  </section>
+
+  <section id="room" hidden>
+    <div class="eyebrow" id="who"></div>
+    <h1 id="room-title" tabindex="-1">Data room</h1>
+    <p class="error" id="room-error" role="alert" hidden></p>
+    <div id="folders"></div>
+  </section>
+
+  <noscript><p class="lede">The data room needs JavaScript turned on.</p></noscript>
+</main>
+
+<footer>
+  <p>Confidential. Shared for the named recipient only. Sign-ins, views, and downloads are recorded. Nothing here is an offer to sell, or a solicitation of an offer to buy, any security.</p>
+</footer>
+
+<script>
+(function () {
+  // Address of the private data room server (source is not in this repo).
+  var LIVE_API = 'https://aq8t-dataroom.aq8t-dataroom-api.workers.dev';
+  var API = location.hostname === 'localhost' ? 'http://localhost:4811' : LIVE_API;
+  var KEY = 'aq8t-dataroom';
+  var $ = function (id) { return document.getElementById(id); };
+  var token = null;
+  try { token = sessionStorage.getItem(KEY); } catch (e) {}
+
+  function setToken(t) {
+    token = t;
+    try { t ? sessionStorage.setItem(KEY, t) : sessionStorage.removeItem(KEY); } catch (e) {}
+  }
+  function showError(id, text) { $(id).textContent = text || ''; $(id).hidden = !text; }
+
+  async function call(path, options) {
+    var res;
+    options = options || {};
+    options.headers = token ? { Authorization: 'Bearer ' + token } : {};
+    try { res = await fetch(API + path, options); }
+    catch (e) { throw new Error('Could not reach the data room. Check your connection and try again.'); }
+    if (!res.ok) {
+      var body = await res.json().catch(function () { return {}; });
+      var err = new Error(body.error || 'Something went wrong. Please try again.');
+      err.status = res.status;
+      throw err;
+    }
+    return res;
+  }
+
+  function showGate(message) {
+    setToken(null);
+    $('folders').textContent = '';
+    $('room').hidden = $('signout').hidden = true;
+    $('gate').hidden = false;
+    showError('gate-error', message);
+    $('password').focus();
+  }
+
+  function size(n) { return n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB'; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  async function openDoc(doc, button, download) {
+    // The tab has to open during the click, or browsers block it as a pop-up.
+    var tab = download ? null : window.open('', '_blank');
+    if (tab) { tab.opener = null; tab.document.title = doc.title; }
+    var label = button.textContent;
+    button.disabled = true; button.textContent = 'Opening…';
+    showError('room-error');
+    try {
+      var res = await call('/docs/' + doc.id + (tab ? '' : '?download'));
+      var link = URL.createObjectURL(await res.blob());
+      if (tab) { tab.location.replace(link); }
+      else {
+        var a = el('a'); a.href = link; a.download = doc.filename;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      setTimeout(function () { URL.revokeObjectURL(link); }, 60000);
+    } catch (e) {
+      if (tab) tab.close();
+      if (e.status === 401) showGate(e.message); else showError('room-error', e.message);
+    } finally { button.disabled = false; button.textContent = label; }
+  }
+
+  function action(doc, text, download) {
+    var b = el('button', 'quiet', text);
+    b.setAttribute('aria-label', text + ' ' + doc.title);
+    b.addEventListener('click', function () { openDoc(doc, b, download); });
+    return b;
+  }
+
+  async function showRoom() {
+    var data = await (await call('/docs')).json();
+    $('gate').hidden = true;
+    $('room').hidden = $('signout').hidden = false;
+    showError('gate-error'); showError('room-error');
+    $('who').textContent = 'Shared with ' + data.name;
+    var box = $('folders'), current = null, list;
+    box.textContent = '';
+    if (!data.docs.length) box.appendChild(el('p', 'lede', 'No documents have been added yet.'));
+    data.docs.forEach(function (doc) {
+      if (doc.folder !== current) {
+        current = doc.folder;
+        var section = el('section', 'folder');
+        section.appendChild(el('h2', 'eyebrow', current));
+        list = section.appendChild(el('ul'));
+        box.appendChild(section);
+      }
+      var li = el('li'), info = el('div', 'doc'), actions = el('div', 'actions');
+      info.appendChild(el('h3', '', doc.title));
+      info.appendChild(el('p', '', [doc.filename.split('.').pop().toUpperCase(), size(doc.size),
+        'Added ' + new Date(doc.added_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })].join(' · ')));
+      if (/^(application\/pdf|image\/(png|jpeg))$/.test(doc.type)) actions.appendChild(action(doc, 'View', false));
+      actions.appendChild(action(doc, 'Download', true));
+      li.append(info, actions);
+      list.appendChild(li);
+    });
+    $('room-title').focus({ preventScroll: true });
+  }
+
+  $('form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('enter').disabled = true;
+    showError('gate-error');
+    try {
+      var res = await call('/login', { method: 'POST', body: JSON.stringify({ password: $('password').value }) });
+      setToken((await res.json()).token);
+      $('password').value = '';
+      await showRoom();
+    } catch (err) { showGate(err.message); }
+    finally { $('enter').disabled = false; }
+  });
+
+  $('signout').addEventListener('click', function () {
+    call('/logout', { method: 'POST' }).catch(function () {});
+    showGate();
+  });
+
+  if (!API) { showGate('The data room isn’t open yet.'); $('enter').disabled = $('password').disabled = true; }
+  else if (token) showRoom().catch(function (e) { showGate(e.message); });
+  else showGate();
+})();
+</script>
+</body>
+</html>
