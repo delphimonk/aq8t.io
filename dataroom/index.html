@@ -67,8 +67,16 @@
   .help { margin-top: 1.8rem; color: var(--slate); font-size: .9rem; line-height: 1.6; }
   .help a { color: var(--paper); text-decoration-color: var(--mint); text-underline-offset: 3px; }
 
+  #welcome { width: 100%; max-width: 480px; margin: auto; }
+  #new-password {
+    display: block; margin-top: 2rem; padding: 1.1rem 1rem; border: 1px solid rgba(255,255,255,.28); border-radius: 3px;
+    background: var(--ink-2); font-family: "JetBrains Mono", monospace; font-size: clamp(.92rem, 4.2vw, 1.15rem);
+    text-align: center; user-select: all; -webkit-user-select: all;
+  }
+  #copy { width: 100%; margin-top: 1rem; padding: .95rem; font-size: 1rem; }
+
   #room { width: 100%; max-width: 1160px; margin: 0 auto; }
-  #room-title:focus { outline: none; }
+  #room-title:focus, #welcome-title:focus { outline: none; }
   .folder { margin-top: 3rem; }
   .folder ul { list-style: none; margin-top: 1rem; border-top: 1px solid var(--line); }
   .folder li {
@@ -107,6 +115,22 @@
     </form>
     <p class="error" id="gate-error" role="alert" hidden></p>
     <p class="help">Need access? Email <a href="mailto:investors@aq8t.io">investors@aq8t.io</a>.</p>
+  </section>
+
+  <section id="welcome" hidden>
+    <div class="eyebrow">Private access</div>
+    <h1 id="welcome-title" tabindex="-1">You&rsquo;re invited</h1>
+    <div id="invite-step">
+      <p class="lede">Open your invite to get your personal password for the data room. This link works once.</p>
+      <button class="primary" id="accept" style="margin-top:2.2rem">Get my password</button>
+      <p class="error" id="welcome-error" role="alert" hidden></p>
+    </div>
+    <div id="password-step" hidden>
+      <p class="lede">Save this password now. You&rsquo;ll need it to sign in again, and it won&rsquo;t be shown again.</p>
+      <code id="new-password"></code>
+      <button class="quiet" id="copy">Copy password</button>
+      <button class="primary" id="continue">Continue to the data room</button>
+    </div>
   </section>
 
   <section id="room" hidden>
@@ -157,7 +181,7 @@
   function showGate(message) {
     setToken(null);
     $('folders').textContent = '';
-    $('room').hidden = $('signout').hidden = true;
+    $('room').hidden = $('signout').hidden = $('welcome').hidden = true;
     $('gate').hidden = false;
     showError('gate-error', message);
     $('password').focus();
@@ -202,7 +226,7 @@
 
   async function showRoom() {
     var data = await (await call('/docs')).json();
-    $('gate').hidden = true;
+    $('gate').hidden = $('welcome').hidden = true;
     $('room').hidden = $('signout').hidden = false;
     showError('gate-error'); showError('room-error');
     $('who').textContent = 'Shared with ' + data.name;
@@ -247,7 +271,40 @@
     showGate();
   });
 
-  if (!API) { showGate('The data room isn’t open yet.'); $('enter').disabled = $('password').disabled = true; }
+  // Invite links carry their one-time code after the #, which browsers never send
+  // to a server. A click is needed so email link scanners can't use it up.
+  var invite = (/^#invite=([0-9a-f]{64})$/.exec(location.hash) || [])[1];
+
+  $('accept').addEventListener('click', async function () {
+    $('accept').disabled = true;
+    showError('welcome-error');
+    try {
+      var data = await (await call('/invite', { method: 'POST', body: JSON.stringify({ invite: invite }) })).json();
+      setToken(data.token);
+      history.replaceState(null, '', location.pathname);
+      $('welcome-title').textContent = 'Welcome, ' + data.name.split(' ')[0];
+      $('new-password').textContent = data.password;
+      $('invite-step').hidden = true;
+      $('password-step').hidden = false;
+      $('welcome-title').focus();
+    } catch (e) {
+      if (e.status === 410) { history.replaceState(null, '', location.pathname); showGate(e.message); }
+      else showError('welcome-error', e.message);
+    } finally { $('accept').disabled = false; }
+  });
+  $('copy').addEventListener('click', async function () {
+    try { await navigator.clipboard.writeText($('new-password').textContent); $('copy').textContent = 'Copied'; }
+    catch (e) { getSelection().selectAllChildren($('new-password')); $('copy').textContent = 'Selected. Copy it now.'; }
+  });
+  $('continue').addEventListener('click', function () {
+    $('new-password').textContent = '';
+    showRoom().catch(function (e) { showGate(e.message); });
+  });
+  // An invite pasted into a tab that's already open only changes the hash.
+  window.addEventListener('hashchange', function () { if (/^#invite=/.test(location.hash)) location.reload(); });
+
+  if (API && invite) { setToken(null); $('welcome').hidden = false; }
+  else if (!API) { showGate('The data room isn’t open yet.'); $('enter').disabled = $('password').disabled = true; }
   else if (token) showRoom().catch(function (e) { showGate(e.message); });
   else showGate();
 })();
